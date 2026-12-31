@@ -1,15 +1,18 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 
-const supabaseReady =
-  SUPABASE_URL.startsWith("https://") &&
+const supabaseReady = SUPABASE_URL.startsWith("https://") &&
   SUPABASE_PUBLISHABLE_KEY.length > 20 &&
-  !SUPABASE_URL.includes("YOUR_") &&
-  !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+  !SUPABASE_URL.includes("YOUR_") && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
 
-const supabase = supabaseReady
-  ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-  : null;
+let supabaseClientPromise;
+async function getSupabase() {
+  if (!supabaseReady) throw new Error("Supabase settings are missing in config.js.");
+  if (!supabaseClientPromise) {
+    supabaseClientPromise = import("https://esm.sh/@supabase/supabase-js@2")
+      .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY));
+  }
+  return supabaseClientPromise;
+}
 
 const grid = document.querySelector("#shop-grid");
 const notice = document.querySelector("#shop-message");
@@ -47,18 +50,15 @@ function renderShop(entries) {
   }
   notice.textContent = `${entries.length} shop offers loaded. Select an item to start an order request.`;
   for (const entry of entries) {
-    const name = getName(entry);
-    const price = getPrice(entry);
-    const image = getImage(entry);
+    const name = getName(entry), price = getPrice(entry), image = getImage(entry);
     const card = document.createElement("article");
     card.className = "item-card";
     card.innerHTML = `
       <div class="item-image">${image ? `<img loading="lazy" src="${escapeHtml(image)}" alt="${escapeHtml(name)}">` : `<span class="item-placeholder">V</span>`}</div>
-      <div class="item-info">
-        <span class="item-type">${escapeHtml(getType(entry))}</span>
-        <h3>${escapeHtml(name)}</h3>
-        <div class="item-bottom"><span class="vbucks">◆ ${price ? price.toLocaleString() + " V-Bucks" : "Price unavailable"}</span><button class="choose-btn" type="button">Request</button></div>
-      </div>`;
+      <div class="item-info"><span class="item-type">${escapeHtml(getType(entry))}</span>
+      <h3>${escapeHtml(name)}</h3><div class="item-bottom">
+      <span class="vbucks">◆ ${price ? price.toLocaleString() + " V-Bucks" : "Price unavailable"}</span>
+      <button class="choose-btn" type="button">Request</button></div></div>`;
     card.querySelector("button").addEventListener("click", () => {
       selectedItem.value = name;
       selectedVbucks.value = price || "";
@@ -72,18 +72,18 @@ function renderShop(entries) {
 async function loadShop() {
   notice.className = "notice";
   notice.textContent = "Loading the current Fortnite Item Shop…";
+  updated.textContent = "Checking shop…";
   try {
-    const response = await fetch("https://fortnite-api.com/v2/shop?language=en", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Shop service returned ${response.status}`);
-    const json = await response.json();
-    const entries = json.data?.entries || [];
-    renderShop(entries);
+    const response = await fetch("/api/shop", { cache: "no-store" });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || `Shop service returned ${response.status}`);
+    renderShop(body.data?.entries || []);
     updated.textContent = `Updated ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}`;
   } catch (error) {
     notice.className = "notice error";
-    notice.textContent = "We couldn't load the live shop right now. Please try Refresh. The shop service may be temporarily unavailable.";
+    notice.textContent = `We couldn't load the live shop: ${error.message}. Please try Refresh.`;
     updated.textContent = "Shop unavailable";
-    console.error(error);
+    console.error("VORTEX shop error:", error);
   }
 }
 document.querySelector("#refresh-btn").addEventListener("click", loadShop);
@@ -93,11 +93,6 @@ setInterval(loadShop, 15 * 60 * 1000);
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   formMessage.className = "form-message";
-  if (!supabase) {
-    formMessage.textContent = "Database setup is not complete yet. Add your Supabase URL and publishable key to config.js, then try again.";
-    formMessage.classList.add("error");
-    return;
-  }
   const data = new FormData(form);
   const item_name = String(data.get("item_name") || "").trim();
   const vbucks = Number(data.get("vbucks"));
@@ -108,24 +103,22 @@ form.addEventListener("submit", async (event) => {
     formMessage.classList.add("error");
     return;
   }
-  const payload = {
-    item_name, vbucks, epic_display_name, phone,
+  const payload = { item_name, vbucks, epic_display_name, phone,
     account_region: String(data.get("account_region") || ""),
-    notes: String(data.get("notes") || "").trim(),
-    status: "New"
-  };
+    notes: String(data.get("notes") || "").trim(), status: "New" };
   const submitButton = form.querySelector("button[type=submit]");
   submitButton.disabled = true;
   submitButton.textContent = "Sending…";
   try {
+    const supabase = await getSupabase();
     const { error } = await supabase.from("orders").insert(payload);
     if (error) throw error;
     form.reset();
     formMessage.textContent = "Request received! We'll contact you to confirm availability, gifting eligibility and the final price. No payment has been taken.";
     formMessage.classList.add("success");
   } catch (error) {
-    console.error(error);
-    formMessage.textContent = "We couldn't save your request. Please try again later or contact the store.";
+    console.error("VORTEX order error:", error);
+    formMessage.textContent = `We couldn't save your request: ${error.message}`;
     formMessage.classList.add("error");
   } finally {
     submitButton.disabled = false;
