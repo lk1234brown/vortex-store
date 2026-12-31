@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b20">
+  <title>VORTEX — Fortnite Cosmetics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">V</span> VORTEX</a>
+    <nav><a href="#shop">Item Shop</a><a href="#how">How it works</a><a href="#request">Request an order</a></nav>
+    <span class="region-pill">GHANA · GH₵</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> THE ITEM SHOP, UPDATED LIVE</p>
+        <h1>Your next<br><span>drop starts here.</span></h1>
+        <p class="hero-sub">Browse the current Fortnite Item Shop and request a cosmetic gift. We’ll contact you to confirm eligibility, availability and the final price before anything is paid.</p>
+        <a class="primary-btn" href="#shop">Explore the shop <span>↘</span></a>
+        <p class="fineprint">Independent service. Not affiliated with or endorsed by Epic Games.</p>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-card">
+          <div class="hero-card-top"><span>VORTEX DROP</span><span>01 / LIVE</span></div>
+          <div class="hero-symbol">V</div>
+          <div class="hero-card-bottom"><strong>FIND YOUR<br> NEXT COSMETIC.</strong><span>FORTNITE ITEM SHOP</span></div>
+        </div>
+        <div class="float-tag">LIVE ROTATION <b>↗</b></div>
+      </div>
+    </section>
+
+    <section id="shop" class="section">
+      <div class="section-heading">
+        <div><p class="eyebrow">BROWSE WHAT'S AVAILABLE</p><h2>Today's Item Shop</h2></div>
+        <div class="shop-tools"><span id="shop-updated">Checking shop…</span><button id="refresh-btn" class="ghost-btn">↻ Refresh</button></div>
+      </div>
+      <div id="shop-message" class="notice">Loading the current Fortnite Item Shop…</div>
+      <div id="shop-grid" class="shop-grid"></div>
+      <p class="fineprint shop-note">Shop information is supplied by Fortnite-API, an independent third-party data service. Availability and gifting eligibility must be checked in-game before an order is confirmed.</p>
+    </section>
+
+    <section id="how" class="how-section">
+      <p class="eyebrow">SIMPLE & STRAIGHTFORWARD</p><h2>How VORTEX works</h2>
+      <div class="steps">
+        <article><span>01</span><h3>Choose an item</h3><p>Browse the current shop and select the cosmetic you want.</p></article>
+        <article><span>02</span><h3>Send a request</h3><p>Enter your Epic display name and contact number. Never send your password or 2FA code.</p></article>
+        <article><span>03</span><h3>We confirm</h3><p>We contact you to check gifting eligibility, region compatibility and the final GH₵ quote.</p></article>
+      </div>
+    </section>
+
+    <section id="request" class="request-section">
+      <div class="request-intro"><p class="eyebrow">NO PAYMENT AT THIS STAGE</p><h2>Request your<br><span>cosmetic.</span></h2><p>Submit a request and we’ll call you when we're ready to process it. Your order is not confirmed until we have checked the item and agreed the final price with you.</p></div>
+      <form id="order-form" class="order-form">
+        <label>Selected cosmetic<input id="selected-item" name="item_name" readonly required placeholder="Choose an item above"></label>
+        <label>V-Bucks price<input id="selected-vbucks" name="vbucks" readonly required placeholder="Auto-filled from shop"></label>
+        <label>Epic display name<input name="epic_display_name" required maxlength="80" placeholder="Your Epic display name"></label>
+        <label>Phone number<input name="phone" required type="tel" maxlength="30" placeholder="+233 …"></label>
+        <label>Account region<select name="account_region"><option value="">Select your region</option><option>Ghana</option><option>Other</option></select></label>
+        <label>Notes <span class="optional">(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Anything we should know?"></textarea></label>
+        <button class="primary-btn submit-btn" type="submit">Send order request <span>→</span></button>
+        <p id="form-message" class="form-message" role="status">No payment is collected through this form.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">V</span> VORTEX</a><p>Independent cosmetic gifting request service. Fortnite and related marks belong to their respective owners.</p><span>© <span id="year"></span> VORTEX</span></footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
